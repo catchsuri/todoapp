@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-A personal todo app in a single file, `index.html` (HTML, CSS and plain JavaScript). It is meant for one person on one computer. Each todo has a priority, a status, an optional due date and tags. There is no syncing. `README.md` is the user guide. Do not add tests or a test framework. The folder is a Git repository (branch `main`) with no remote.
+A personal todo app in a single file, `index.html` (HTML, CSS and plain JavaScript). It is meant for one person on one computer. Each todo has a priority, a status, an optional due date and tags. There is no syncing. `README.md` is the user guide. Do not add tests or a test framework. The folder is a Git repository (branch `main`) with a private GitHub remote, `origin` (`catchsuri/ToDo`).
 
 Development environment: Windows 11 with Windows PowerShell 5.1, so `&&` and `||` are not available in commands.
 
