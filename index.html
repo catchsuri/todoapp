@@ -247,6 +247,7 @@
     <input id="new-time" type="time" aria-label="Due time">
     <select id="new-reminder" aria-label="Reminder"></select>
     <select id="new-repeat" aria-label="Repeat"></select>
+    <select id="new-category" aria-label="Category"></select>
     <select id="new-priority" aria-label="Priority">
       <option value="high">High</option>
       <option value="medium" selected>Medium</option>
@@ -257,6 +258,7 @@
 
   <div class="row search">
     <input id="search" class="grow" type="search" placeholder="Search todos" aria-label="Search todos" autocomplete="off">
+    <select id="category-filter" aria-label="Filter by category"></select>
     <select id="sort" aria-label="Sort">
       <option value="created">Created order</option>
       <option value="due">Due date</option>
@@ -299,6 +301,7 @@
 <script>
   const KEY = "todo-app.items";
   const PRIORITIES = { high: "High", medium: "Medium", low: "Low" };
+  const CATEGORIES = { work: "Work", family: "Family", expenses: "Expenses", others: "Others" };
   const STATUSES = { todo: "To do", progress: "In progress", done: "Done" };
   // Reminder choices, in minutes before the due time.
   const REMINDERS = { "": "No reminder", "0": "At due time", "10": "10 min before", "60": "1 hour before", "1440": "1 day before" };
@@ -310,6 +313,7 @@
 
   let filter = "all";
   let tagFilter = null;
+  let categoryFilter = "";
   let editing = null;
   let importMode = "replace";
   const openSubtasks = new Set();
@@ -395,6 +399,7 @@
       isOptional(t.nextId, (v) => typeof v === "string") &&
       isOptional(t.dismissed, (v) => typeof v === "string") &&
       isOptional(t.notes, (v) => typeof v === "string") &&
+      isOptional(t.category, (v) => Object.hasOwn(CATEGORIES, v)) &&
       isOptional(t.subtasks, (list) => Array.isArray(list) && list.every(isSubtask)) &&
       isOptional(t.tags, (tags) => Array.isArray(tags) && tags.every((tag) => typeof tag === "string"));
   }
@@ -430,6 +435,7 @@
       nextId: t.nextId ?? "",
       dismissed: t.dismissed ?? "",
       notes: t.notes ?? "",
+      category: t.category ?? "others",
       subtasks: t.subtasks ?? [],
       tags: cleanTags(t.tags ?? []),
     }));
@@ -568,7 +574,8 @@
 
   function isVisible(todo) {
     return matchesStatus(todo) && matchesSearch(todo) &&
-      (tagFilter === null || hasTag(todo, tagFilter));
+      (tagFilter === null || hasTag(todo, tagFilter)) &&
+      (categoryFilter === "" || todo.category === categoryFilter);
   }
 
   function dueKey(todo) {
@@ -648,6 +655,7 @@
     meta.append(
       priority,
       picker("Status", STATUSES, todo.status, (value) => update(todo, { status: value })),
+      picker("Category", CATEGORIES, todo.category, (value) => update(todo, { category: value })),
       ...todo.tags.map(tagChip));
     return meta;
   }
@@ -786,6 +794,7 @@
         editField("dueTime", "time", "Due time"),
         reminderField(),
         repeatField(),
+        picker("Category", CATEGORIES, editing.category, (value) => { editing.category = value; }),
         notesField(),
         editField("tags", "text", "Tags, separated by commas"),
         metaRow(todo));
@@ -1099,8 +1108,8 @@
   }
 
   function startEdit(todo) {
-    const { id, text, dueDate, dueTime, reminder, repeat, notes } = todo;
-    editing = { id, text, dueDate, dueTime, reminder, repeat, notes, tags: todo.tags.join(", ") };
+    const { id, text, dueDate, dueTime, reminder, repeat, notes, category } = todo;
+    editing = { id, text, dueDate, dueTime, reminder, repeat, notes, category, tags: todo.tags.join(", ") };
     render();
     $("list").querySelector('[data-key="edit-text"]').focus();
   }
@@ -1131,6 +1140,7 @@
         repeatDay: repeatDayFor(todo, schedule),
         text: draft.text.trim() || todo.text,
         notes: draft.notes.trim(),
+        category: draft.category,
         tags: parseTags(draft.tags),
       });
     }
@@ -1170,6 +1180,8 @@
     if (isVisible(todo)) return;
     filter = "all";
     tagFilter = null;
+    categoryFilter = "";
+    $("category-filter").value = "";
     $("search").value = "";
   }
 
@@ -1187,6 +1199,7 @@
       date: typed.date || explicit.date,
       time: typed.time || explicit.time,
       priority: typed.priority || $("new-priority").value,
+      category: $("new-category").value,
       tags: cleanTags([...parseTags($("new-tags").value), ...typed.tags]),
     };
   }
@@ -1203,6 +1216,7 @@
         text,
         status: "todo",
         priority: form.priority,
+        category: form.category,
         ...schedule,
         repeatDay: repeatDayFor(null, schedule),
         tags: form.tags,
@@ -1210,6 +1224,7 @@
       }]);
       todos.unshift(todo);
       $("add-form").reset();
+      $("new-category").value = "others";
       priorityTouched = false;
       renderQuickPreview();
       resetViewIfHidden(todo);
@@ -1307,6 +1322,14 @@
   for (const [value, name] of Object.entries(REMINDERS)) {
     $("new-reminder").add(new Option(name, value), value === "" ? 0 : null);
   }
+  for (const [value, name] of Object.entries(CATEGORIES)) {
+    $("new-category").add(new Option(name, value));
+  }
+  $("new-category").value = "others";
+  $("category-filter").add(new Option("All categories", ""));
+  for (const [value, name] of Object.entries(CATEGORIES)) {
+    $("category-filter").add(new Option(name, value));
+  }
   $("new-reminder").value = "";
   $("new-reminder").options[0].defaultSelected = true;
   for (const [value, name] of Object.entries(REPEATS)) $("new-repeat").add(new Option(name, value));
@@ -1326,6 +1349,10 @@
   }
   document.addEventListener("keydown", undoByKeyboard);
   $("search").addEventListener("input", render);
+  $("category-filter").addEventListener("change", () => {
+    categoryFilter = $("category-filter").value;
+    render();
+  });
   $("sort").addEventListener("change", render);
   $("clear-done").addEventListener("click", clearCompleted);
   $("export").addEventListener("click", exportTodos);

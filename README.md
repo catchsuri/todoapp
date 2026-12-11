@@ -8,16 +8,17 @@ Double-click `index.html`. It opens in your default browser.
 
 ## Use it
 
-- **Add:** type a todo and press Enter or click **Add**. Tags (separated by commas), a due date and time, a reminder, a repeat and a priority are optional. A time without a date means today. You can also type some of these into the todo itself (see Quick add).
+- **Add:** type a todo and press Enter or click **Add**. Choose a category (Work, Family, Expenses or Others). Tags (separated by commas), a due date and time, a reminder, a repeat and a priority are optional. A time without a date means today. You can also type some of these into the todo itself (see Quick add).
 - **Today:** shows what is overdue, due today and in progress.
 - **Notes:** click **Edit** and type in the Notes box. Ctrl+Enter saves.
 - **Subtasks:** click **Add subtasks** on a todo. Ticking all subtasks does not complete the todo.
 - **Reminders:** choose one when adding or editing. A todo with a date but no time is treated as due at 09:00. Reminders appear at the top of the page, with a desktop notification if your browser allows it. **They only work while the app is open;** missed ones show the next time you open it.
 - **Complete:** tick the checkbox, or set the status to Done. Untick to make it active again.
-- **Edit:** click **Edit** to change the text, due date and time, reminder, repeat, notes or tags. Enter saves and Esc cancels (in Notes, Ctrl+Enter saves).
+- **Edit:** click **Edit** to change the text, category, due date and time, reminder, repeat, notes or tags. Enter saves and Esc cancels (in Notes, Ctrl+Enter saves).
 - **Delete:** click **Delete** on a todo, or **Clear completed** to remove every done todo. Neither asks first; use **Undo** if it was a mistake.
 - **Filter:** All, Today, Active (not done), Done, To do or In progress.
 - **Search:** type in the search box to match todo text, notes and subtasks.
+- **Categories:** use the category selector beside search to show only Work, Family, Expenses or Others. Each todo also has a category selector for quick changes.
 - **Tags:** click a tag to show only todos with it. Click it again to show all.
 - **Sort:** Created order (newest first) or Due date (todos without a date last).
 
